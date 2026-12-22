@@ -98,3 +98,19 @@ details{margin:16px 0}summary{color:var(--gold);cursor:pointer}
 .tray{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px auto;width:min(100%,49svh)}
 .tray button{touch-action:none;border-radius:8px;aspect-ratio:1}
 .tray svg{width:100%;display:block;pointer-events:none}
+.vista{position:relative;overflow:hidden;border-radius:20px;margin:0 auto 14px;max-width:54svh;animation:unveil 1.5s both}
+.vista svg{display:block;width:100%}
+.scripture{position:absolute;bottom:0;width:100%;padding:20% 16px 18px;background:linear-gradient(transparent,#05102beb 51%);animation:unveil 1.3s 1s both}
+.scripture blockquote{font:italic clamp(18px,5vw,23px)/1.3 Georgia,serif;margin:10px auto}
+.scripture a{color:#f9dfa5;font-size:14px}
+.vista .water{animation:ripple 4s ease-in-out infinite alternate}
+.vista .float{animation:lights 7s ease-in-out infinite alternate}
+.vista .spark,.vista .aurora{animation:glint 4s ease infinite alternate}
+.vista .drift{animation:clouds 22s ease-in-out infinite alternate}
+.vista .ray{transform-origin:343px 119px;animation:beacon 5s infinite alternate}
+@keyframes unveil{from{opacity:0;filter:brightness(2.5)}to{opacity:1;filter:brightness(1)}}
+@keyframes ripple{to{transform:translate(9px,4px);opacity:.35}}
+@keyframes lights{to{transform:translate(-10px,-90px);opacity:.15}}
+@keyframes clouds{from{transform:translateX(-36px)}to{transform:translateX(42px)}}
+@keyframes glint{to{opacity:.4;transform:translateY(-7px)}}
+@keyframes beacon{to{transform:rotate(25deg);opacity:.15}}

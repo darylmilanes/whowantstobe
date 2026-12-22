@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.7'
+const version='1.8'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')

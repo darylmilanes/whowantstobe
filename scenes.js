@@ -97,8 +97,58 @@ function placeTile(i){
  if(solved(s))revealScene(s)
  else puzzle(s)
 }
+const verses=[
+ ['Lamentations 3:23','They are new every morning','LAM.3.23'],
+ ['Psalm 46:10','Be still, and know that I am God','PSA.46.10'],
+ ['Matthew 17:20','Nothing will be impossible for you.','MAT.17.20'],
+ ['Proverbs 3:5','Trust in the Lord with all your heart','PRO.3.5'],
+ ['Psalm 119:105','Your word is a lamp for my feet, a light on my path.','PSA.119.105'],
+ ['Matthew 6:28','See how the flowers of the field grow.','MAT.6.28'],
+ ['Isaiah 43:19','See, I am doing a new thing!','ISA.43.19'],
+ ['Psalm 19:1','The heavens declare the glory of God','PSA.19.1'],
+ ['John 14:27','my peace I give you.','JHN.14.27'],
+ ['Revelation 21:4','He will wipe every tear from their eyes.','REV.21.4']
+]
+let ambience=[]
+function quiet(){
+ ambience.forEach(n=>{n.stop();n.disconnect()})
+ ambience=[]
+}
+function breeze(s){
+ quiet()
+ if(!audio||!data.sound)return
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
+ const buf=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate)
+ const samples=buf.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ src.buffer=buf;src.loop=true
+ filter.frequency.value=[650,430,325,980,520,860,320,280,1300,370][s]
+ gain.gain.value=.075
+ src.connect(filter).connect(gain).connect(audio.destination)
+ const lfo=audio.createOscillator(),depth=audio.createGain()
+ depth.gain.value=.045;lfo.frequency.value=.09+s*.013
+ lfo.connect(depth).connect(gain.gain)
+ ambience=[src,lfo]
+ if([1,7,9].includes(s)){
+  for(const hz of [196,293.66,392]){
+   const note=audio.createOscillator(),g=audio.createGain()
+   note.frequency.value=hz;g.gain.value=.009
+   note.connect(g).connect(audio.destination);ambience.push(note)
+  }
+ }
+ ambience.forEach(n=>n.start())
+}
+function sceneSound(s,b){
+ data.sound=!data.sound;save();b.textContent=sound()
+ breeze(s)
+}
 function revealScene(s){
  if(!solved(s))return
- mountArt()
- page(scenes[s],`<svg viewBox="0 0 500 600"><use href="#scene${s}"/></svg><button onclick="assembly()">Continue assembly</button>`)
+ const [ref,line,url]=verses[s]
+ main.innerHTML=`<header><button onclick="quiet();assembly()">‹ Puzzles</button><button onclick="sceneSound(${s},this)">${sound()}</button></header>
+ <article class="vista"><svg viewBox="0 0 500 600" role="img" aria-label="${scenes[s]}">${landscape(s)}</svg>
+ <div class="scripture"><div class="eyebrow">${scenes[s]}</div><blockquote>“${line}”</blockquote><a target="_blank" rel="noopener" href="https://www.bible.com/bible/111/${url}.NIV">${ref} · NIV</a></div></article>
+ <button class="gold" onclick="quiet();assembly()">Continue assembly</button>
+ <small>Scripture excerpts from the Holy Bible, New International Version® (NIV®). © 1973, 1978, 1984, 2011 Biblica, Inc.</small>`
+ window.scrollTo(0,0);breeze(s)
 }
