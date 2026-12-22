@@ -57,3 +57,12 @@ h2{white-space:pre-wrap}#options button{padding:9px 6px}#options button.selected
 #enter{box-shadow:0 0 26px #ffbb4755;animation:shine 1.6s ease-in-out infinite alternate}
 @keyframes shine{to{box-shadow:0 0 36px #ffbb4799}}
 #word:empty{display:none}.opening:has(#word:empty) h1{color:var(--gold);animation:resolve .55s ease-out}@keyframes resolve{from{opacity:.5;transform:scale(.95)}}
+.hub{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.hub button{font-size:14px;padding:8px}.hub button:only-child{grid-column:1/-1}
+.cards,.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.cards button{aspect-ratio:4/5;font-size:32px;color:var(--gold);border-color:#d3a457;padding:4px}
+.cards .flipped{opacity:1;animation:flip .6s ease both;background:#132544}
+@keyframes flip{from{transform:perspective(400px) rotateY(90deg)}65%{transform:scale(1.08);box-shadow:0 0 22px #ffc76799}}
+.tiles{grid-template-columns:repeat(4,1fr)}.tiles button{padding:3px;background:none;border:none}
+.tiles .large{grid-column:1/-1;background:#11254a}
+.tiles svg,.cards svg{width:100%;display:block}
