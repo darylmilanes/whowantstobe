@@ -89,3 +89,12 @@ details{margin:16px 0}summary{color:var(--gold);cursor:pointer}
 .week span{background:#112442;border-radius:9px;padding:9px 0;font-size:13px;color:var(--gold)}
 .week small{display:block}
 .review h2{white-space:pre-wrap}
+.board{display:grid;grid-template-columns:repeat(5,1fr);aspect-ratio:5/6;margin:10px auto;width:min(100%,43svh);background:#132647}
+.board button,.tray button{min-height:0;min-width:0;padding:0;position:relative}
+.board button{background:transparent;border-radius:0;border:1px dashed #ffffff32}
+.board button:disabled{opacity:1;border:none;pointer-events:none}
+.board svg{position:absolute;width:132%;left:-5%;top:-26%;pointer-events:none;z-index:1}
+.board .target{background:#df9e40}
+.tray{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:8px auto;width:min(100%,49svh)}
+.tray button{touch-action:none;border-radius:8px;aspect-ratio:1}
+.tray svg{width:100%;display:block;pointer-events:none}
