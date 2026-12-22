@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.2'
+const version='1.2.1'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -193,5 +193,35 @@ function results(){
  ${r.shared?'<h2>Round review</h2>'+r.log.map(({q,pick,ok},i)=>`<section class="panel review"><b>${i+1}. ${q[0]}</b><p>${ok?'Correct':'Your answer · '+(q[pick]&&pick?q[pick]:'Time expired')}</p><strong>${q[1]}</strong><p>${q[6]}</p></section>`).join(''):''}`
  window.scrollTo(0,0)
 }
-if(player)home();else profiles()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+
+function opening(){
+ const words=['smarter','fearless','brilliant','extraordinary','wiser']
+ main.innerHTML=`<section class="opening">
+ <div class="dial" aria-hidden="true"><span>✦</span></div>
+ <h1 aria-label="Who wants to be?"><span id="stem">Who wants to be</span><span id="word"></span></h1>
+ <p>Think fast. Think deeper. Discover more.</p>
+ <div class="entry"><button class="link" id="skip">Skip intro ›</button>
+ <button class="gold" id="enter" hidden>Begin Your Journey</button></div>
+ </section>`
+ const word=main.querySelector('#word'),skip=main.querySelector('#skip'),enter=main.querySelector('#enter')
+ let timer,index=0
+ function finish(){
+  clearTimeout(timer)
+  main.querySelector('#stem').textContent='WHO WANTS TO BE?'
+  word.textContent=''
+  skip.hidden=true
+  enter.hidden=false
+  if(document.activeElement===skip)enter.focus()
+ }
+ function next(){
+  if(index===words.length)return finish()
+  word.innerHTML='<span>'+words[index++]+'?</span>'
+  timer=setTimeout(next,1300)
+ }
+ skip.onclick=finish
+ enter.onclick=()=>{if(player)home();else profiles()}
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)finish()
+ else next()
+}
+opening()
