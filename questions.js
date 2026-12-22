@@ -99,3 +99,13 @@ A bag has 3 red and 2 blue balls. Chance of drawing blue at random?|40%|20%|60%|
 A train covers 120 km at 60 km/h and 120 km at 40 km/h. Average speed?|48 km/h|50 km/h|45 km/h|52 km/h|Divide total distance by total time.|240 km in five hours gives 48 km/h.
 A quantity doubles every hour. It fills a tank at hour 12. When was it half full?|Hour 11|Hour 6|Hour 10|Hour 9|Work backward one doubling.|The final doubling takes it from half full to full.
 Five machines make five parts in five minutes. How long for 100 identical machines to make 100 parts in parallel?|5 minutes|100 minutes|20 minutes|1 minute|Find the time for one machine to make one part.|Each machine makes one part in five minutes, all at once.`.split('\n').map(row=>row.split('|'))
+const reserves=`Which organ filters waste from blood to produce urine?|Kidney|Lung|Heart|Stomach|People usually have two of these bean-shaped organs.|Kidneys filter blood and produce urine.
+One dozen pairs contains how many objects?|24|12|14|22|A pair contains two.|12 × 2 = 24.
+Which is a body of salt water?|Sea|Glacier|Spring of fresh water|Rain puddle|Think of the ocean.|A sea is generally a salty body of water.
+What is 35% of 60?|21|18|24|30|Add 30% and 5%.|18 + 3 = 21.
+How many hours in two days?|48|24|36|72|Double 24.|2 × 24 = 48.
+Which can disprove the claim that every swan is white?|One black swan|A hundred white swans|An empty lake|A white feather|Find a counterexample.|One exception disproves a universal claim.
+Turn ← a quarter turn clockwise. Which way now?|↑|↓|→|←|Start at nine on a clock.|Nine moves to twelve.
+A 1 kg packet is split into five equal bags. How much per bag?|200 g|250 g|150 g|100 g|Convert to grams.|1,000 ÷ 5 = 200.
+How many legs does an adult insect normally have?|6|8|4|10|Think of three pairs.|Insects have three pairs of legs.
+What is the chance of rolling an even number on a fair six-sided die numbered 1 to 6?|50%|25%|33%|66%|Count 2, 4 and 6.|Three out of six outcomes are even.`.split('\n').map(row=>row.split('|'))

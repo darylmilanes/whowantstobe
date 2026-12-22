@@ -35,3 +35,7 @@ small,p{color:var(--dim);font-size:14px}
 form{margin:20px auto}.intro{padding-top:7vh}
 label{text-align:left;font-size:14px}
 @media(max-height:740px){.clock{width:62px;font-size:20px;margin:5px auto}header{margin:0}.stack{gap:6px}h2{font-size:18px}button{padding:8px;min-height:44px}.panel{padding:12px;margin:9px 0}}
+#options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#options small{display:block;font-size:12px;font-weight:400;color:inherit}
+.tools button{font-size:13px;min-height:40px;padding:5px}
+#hint{display:block;color:var(--gold);margin:9px 0}
