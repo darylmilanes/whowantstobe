@@ -94,7 +94,7 @@ function placeTile(i){
  if(!ready()||player.boards[s].includes(id))return
  if(id!==s*30+i){main.querySelector('#guide').textContent='Try a different space or tap Show a hint.';tone(180);return}
  player.boards[s].push(id);save();tone(610);tone(815,.15,.09)
- if(solved(s))revealScene(s)
+ if(solved(s)){if(completed()===10){player.completedOn??=dayKey();save()}revealScene(s)}
  else puzzle(s)
 }
 const verses=[
@@ -148,7 +148,14 @@ function revealScene(s){
  main.innerHTML=`<header><button onclick="quiet();assembly()">‹ Puzzles</button><button onclick="sceneSound(${s},this)">${sound()}</button></header>
  <article class="vista"><svg viewBox="0 0 500 600" role="img" aria-label="${scenes[s]}">${landscape(s)}</svg>
  <div class="scripture"><div class="eyebrow">${scenes[s]}</div><blockquote>“${line}”</blockquote><a target="_blank" rel="noopener" href="https://www.bible.com/bible/111/${url}.NIV">${ref} · NIV</a></div></article>
- <button class="gold" onclick="quiet();assembly()">Continue assembly</button>
+ <div class="stack"><button class="gold" onclick="${completed()===10?'ending()':'quiet();assembly()'}">${completed()===10?'Watch the ending':'Continue assembly'}</button>
+ <div class="row"><button onclick="favorite(${s},this)">${player.favorite===s?'★':'☆'} Favorite</button><button onclick="toggleVerse(this)">Hide verse</button></div>
+ <button onclick="sanctuary()">Sanctuary</button></div>
  <small>Scripture excerpts from the Holy Bible, New International Version® (NIV®). © 1973, 1978, 1984, 2011 Biblica, Inc.</small>`
  window.scrollTo(0,0);breeze(s)
+}
+
+function toggleVerse(b){
+ const v=main.querySelector('.scripture')
+ v.hidden=!v.hidden;b.textContent=v.hidden?'Show verse':'Hide verse'
 }

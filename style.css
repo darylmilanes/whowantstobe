@@ -114,3 +114,9 @@ details{margin:16px 0}summary{color:var(--gold);cursor:pointer}
 @keyframes clouds{from{transform:translateX(-36px)}to{transform:translateX(42px)}}
 @keyframes glint{to{opacity:.4;transform:translateY(-7px)}}
 @keyframes beacon{to{transform:rotate(25deg);opacity:.15}}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.gallery button{padding:8px;font-size:14px;min-height:100px}
+.gallery svg,canvas{display:block;width:100%;height:auto;margin-bottom:10px;border-radius:10px}
+textarea{font:16px/1.5 system-ui;padding:12px;border:1px solid var(--line);background:#071327;border-radius:12px;width:100%}
+.cinema h1{font:italic 34px/1.25 Georgia,serif;animation:unveil 1.2s both}
+.cinema{background:radial-gradient(ellipse at center,#27457555,transparent 63%)}
