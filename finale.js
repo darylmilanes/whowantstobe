@@ -67,9 +67,9 @@ function certificate(){
  line('Completed '+player.completedOn,1620,47,'white')
  line('Every piece had a purpose.',1770,45)
 }
-function downloadCanvas(){
+function downloadCanvas(canvas=main.querySelector('canvas'),name='WhoWantsToBe-Certificate.png'){
  const link=document.createElement('a')
- link.href=main.querySelector('canvas').toDataURL('image/png')
- link.download='WhoWantsToBe-Certificate.png'
+ link.href=canvas.toDataURL('image/png')
+ link.download=name
  link.click()
 }

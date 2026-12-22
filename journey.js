@@ -24,7 +24,7 @@ function badges(){
 }
 function progress(r,pass,earned=[]){
  const p=player
- p.badges??=[]
+ p.badges=p.badges??[]
  if(r){
   p.answered=(p.answered||0)+r.log.filter(a=>a.pick).length
   if(r.hits===10)p.perfect=true
@@ -45,7 +45,7 @@ function applyStyle(){main.className=(player.styles||[]).join(' ')}
 function equip(i){
  const [cost,,key]=gifts[i]
  if(player.pieces.length<cost)return
- const list=player.styles??=[]
+ const list=player.styles=player.styles??[]
  if(list.includes(key))list.splice(list.indexOf(key),1)
  else{
   if(i<2)player.styles=list.filter(k=>k!=='violet'&&k!=='lagoon')

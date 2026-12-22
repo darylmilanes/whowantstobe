@@ -1,10 +1,10 @@
 // Only observed campaign answers count. Practice and daily scores stay separate.
 function recordAnswer(r,ok){
  const p=player
- p.history??={}
+ p.history=p.history??{}
  const idx=bank.indexOf(r.q)
  const id=idx<0?bank.length+reserves.indexOf(r.q):idx
- const h=p.history[id]??={level:r.level,attempts:0,hits:0,first:ok}
+ const h=p.history[id]=p.history[id]??{level:r.level,attempts:0,hits:0,first:ok}
  h.attempts++
  h.hits+=Number(ok)
  if(!ok){
@@ -86,8 +86,8 @@ function dailyStatus(){
 }
 function daily(){
  const day=dayKey()
- player.days??={}
- const picks=player.days[day]??=[]
+ player.days=player.days??{}
+ const picks=player.days[day]=player.days[day]??[]
  const total=picks.filter(x=>x===1).length
  const set=dailySet(day)
  const recent=Array.from({length:7},(_,i)=>{

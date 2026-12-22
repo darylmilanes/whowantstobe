@@ -50,15 +50,16 @@ function ready(){return player.best.length===100&&player.pieces.length===300}
 function solved(s){return player.boards?.[s]?.length===30}
 function assembly(){
  if(!ready())return home()
- player.boards??={}
+ player.boards=player.boards??{}
  page('The Grand Assembly',`<p>All 300 pieces are yours. Take your time. Your pieces are sorted into ten mystery puzzles.</p>
  <div class="stack">${many(10,s=>`<button onclick="${solved(s)?'revealScene':'puzzle'}(${s})">${solved(s)?'✦ '+scenes[s]:'Mystery '+(s+1)+' · '+(player.boards[s]?.length||0)+'/30'}</button>`)}</div>`)
 }
-let selectedTile,boardScene
-function puzzle(s){
+let selectedTile,boardScene,activeBoard
+function puzzle(s,replaying=false){
  if(!ready())return
  boardScene=s
- const placed=player.boards[s]??=[]
+ const boards=replaying?(player.replays=player.replays||{}):player.boards
+ const placed=activeBoard=boards[s]=boards[s]||[]
  const hand=player.pieces.filter(id=>Math.floor(id/30)===s&&!placed.includes(id))
  selectedTile=hand[0]
  main.innerHTML=header('assembly()','Puzzles')+`<div class="eyebrow">Mystery ${s+1} · ${placed.length}/30</div>
@@ -91,11 +92,14 @@ function dragTile(e,b){
 }
 function placeTile(i){
  const s=boardScene,id=selectedTile
- if(!ready()||player.boards[s].includes(id))return
+ if(!ready()||activeBoard.includes(id))return
  if(id!==s*30+i){main.querySelector('#guide').textContent='Try a different space or tap Show a hint.';tone(180);return}
- player.boards[s].push(id);save();tone(610);tone(815,.15,.09)
- if(solved(s)){if(completed()===10){player.completedOn??=dayKey();save()}revealScene(s)}
- else puzzle(s)
+ const replaying=activeBoard!==player.boards[s]
+ activeBoard.push(id)
+ if(replaying&&activeBoard.length===30)delete player.replays[s]
+ save();tone(610);tone(815,.15,.09)
+ if(activeBoard.length===30){if(completed()===10){player.completedOn=player.completedOn??dayKey();save()}revealScene(s)}
+ else puzzle(s,replaying)
 }
 const verses=[
  ['Lamentations 3:23','They are new every morning','LAM.3.23'],
@@ -146,10 +150,11 @@ function revealScene(s){
  if(!solved(s))return
  const [ref,line,url]=verses[s]
  main.innerHTML=`<header><button onclick="quiet();assembly()">‹ Puzzles</button><button onclick="sceneSound(${s},this)">${sound()}</button></header>
- <article class="vista"><svg viewBox="0 0 500 600" role="img" aria-label="${scenes[s]}">${landscape(s)}</svg>
+ <article class="vista"><svg viewBox="0 0 500 600" role="img" aria-label="${scenes[s]}">${landscape(s).replace(/(sky|lake|beam)([0-9])/g,"live$1$2")}</svg>
  <div class="scripture"><div class="eyebrow">${scenes[s]}</div><blockquote>“${line}”</blockquote><a target="_blank" rel="noopener" href="https://www.bible.com/bible/111/${url}.NIV">${ref} · NIV</a></div></article>
  <div class="stack"><button class="gold" onclick="${completed()===10?'ending()':'quiet();assembly()'}">${completed()===10?'Watch the ending':'Continue assembly'}</button>
  <div class="row"><button onclick="favorite(${s},this)">${player.favorite===s?'★':'☆'} Favorite</button><button onclick="toggleVerse(this)">Hide verse</button></div>
+ <div class="row"><button onclick="quiet();puzzle(${s},true)">Replay puzzle</button><button onclick="wallpaper(${s})">Save art</button></div>
  <button onclick="sanctuary()">Sanctuary</button></div>
  <small>Scripture excerpts from the Holy Bible, New International Version® (NIV®). © 1973, 1978, 1984, 2011 Biblica, Inc.</small>`
  window.scrollTo(0,0);breeze(s)
@@ -158,4 +163,16 @@ function revealScene(s){
 function toggleVerse(b){
  const v=main.querySelector('.scripture')
  v.hidden=!v.hidden;b.textContent=v.hidden?'Show verse':'Hide verse'
+}
+
+function wallpaper(s){
+ const image=new Image()
+ const source='<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1800" viewBox="0 0 500 600">'+landscape(s)+'</svg>'
+ image.onload=()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=1500;canvas.height=1800
+  canvas.getContext('2d').drawImage(image,0,0)
+  downloadCanvas(canvas,scenes[s]+'.png')
+ }
+ image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)
 }

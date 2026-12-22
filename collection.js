@@ -1,6 +1,6 @@
 // Each stable ID identifies a tile in a 5 by 6 scene. Award only on first clear.
 function syncVault(){
- const owned=player.pieces??=[]
+ const owned=player.pieces=player.pieces??[]
  const count=Math.min(300,player.best.length*3)-owned.length
  if(count<=0)return []
  const pool=Array.from({length:300},(_,i)=>i).filter(i=>!owned.includes(i))
@@ -31,11 +31,12 @@ function flip(b,id){
  b.setAttribute('aria-label','Collected puzzle piece')
  tone(740);tone(990,.25,.11)
 }
-function vault(){
+function vault(offset=0){
  if(ready())return assembly()
  main.innerHTML=header('home()','Home')+`<h1>Puzzle Vault</h1><h2>${player.pieces.length} / 300</h2>
  <p>Earn three mystery pieces per first clear. Assembly unlocks after all 100 levels.</p>
- <div class="tiles">${player.pieces.slice().reverse().map((id,i)=>`<button aria-label="Inspect collected piece ${i+1}" onclick="inspectPiece(this)">${piece(id)}</button>`).join('')}</div>`
+ <div class="tiles">${player.pieces.slice().reverse().slice(offset,offset+24).map((id,i)=>`<button aria-label="Inspect collected piece ${i+1}" onclick="inspectPiece(this)">${piece(id)}</button>`).join('')}</div>`
+ if(player.pieces.length>24)main.innerHTML+=`<div class="row"><button onclick="vault(${offset-24})" ${offset?'':'disabled'}>Newer</button><small>${offset/24+1}/${Math.ceil(player.pieces.length/24)}</small><button onclick="vault(${offset+24})" ${offset+24>=player.pieces.length?'disabled':''}>Older</button></div>`
  window.scrollTo(0,0)
 }
 function inspectPiece(b){

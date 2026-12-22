@@ -2,11 +2,11 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.9'
+const version='2.0'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
-const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const safe=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 for(const p of data.players){
  if(p.campaignSchema)continue
  if(p.history)for(let i=100;i<110;i++)if(p.history[i]){p.history[1000+i-100]=p.history[i];delete p.history[i]}
@@ -20,7 +20,7 @@ function tone(hz,d=.12,delay=0){
  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)
 }
 document.addEventListener('click',()=>{
- if(window.AudioContext){audio??=new AudioContext();if(audio.state==='suspended')audio.resume()}
+ if(window.AudioContext){audio=audio??new AudioContext();if(audio.state==='suspended')audio.resume()}
 },true)
 function sound(){return data.sound?'Sound on':'Sound off'}
 function toggle(el){data.sound=!data.sound;save();el.textContent=sound();tone(710)}
@@ -51,9 +51,9 @@ function home(){
  <section class="panel"><div class="eyebrow">Chapter ${base/10+1} · ${chapters[base/10]}</div>
  <h2>${n===100?'Campaign complete':titles[l%10]}</h2>
  <div class="track">${titles.map((_,j)=>`<i class="${base+j<n?'done':base+j===n?'now':''}"></i>`).join('')}</div>
- <button class="gold" onclick="prepare(${l})">${n===100?'Replay level 100':'Play level '+(l+1)} →</button></section>
+ <button class="gold" onclick="${n===100?(completed()===10?'sanctuary()':'assembly()'):'prepare('+l+')'}">${n===100?(completed()===10?'Open Sanctuary':'Assemble puzzles'):'Play level '+(l+1)} →</button></section>
  <div class="row"><b>Level select</b><small>Best scores</small></div>
- <div class="grid">${titles.map((t,j)=>`<button aria-label="Level ${base+j+1} · ${t}" ${base+j>n?'disabled':''} class="${base+j===n?'selected':''}" onclick="prepare(${base+j})">${base+j+1}<small>${base+j<n?fmt(player.best[base+j]):base+j===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="sanctuary()">Sanctuary · ${completed()}/10</button><button class="daily" onclick="daily()">Daily Challenge · ${dailyStatus()}</button><button onclick="mind()">Mind Profile</button><button onclick="journal()">Knowledge Journal</button><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">${ready()?"Assembly":"Puzzle Vault"} · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
+ <div class="grid">${titles.map((t,j)=>`<button aria-label="Level ${base+j+1} · ${t}" ${base+j>n?'disabled':''} class="${base+j===n?'selected':''}" onclick="prepare(${base+j})">${base+j+1}<small>${base+j<n?fmt(player.best[base+j]):base+j===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="startDrill()">Open Practice</button><button onclick="sanctuary()">Sanctuary · ${completed()}/10</button><button class="daily" onclick="daily()">Daily Challenge · ${dailyStatus()}</button><button onclick="mind()">Mind Profile</button><button onclick="journal()">Knowledge Journal</button><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">${ready()?"Assembly":"Puzzle Vault"} · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
  window.scrollTo(0,0)
 }
 function prepare(level){
