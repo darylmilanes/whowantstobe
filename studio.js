@@ -47,15 +47,25 @@ function waveURL(samples){
  return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))
 }
 
-let music,master,inside=false,inScene=false,blocked=false
+let welcome=false,music,master,inside=false,inScene=false,blocked=false
 const stage=document.querySelector('#stage')
+function welcomeLabel(){return shouldPlay()&&music&&!music.paused?'Mute music':'Play music'}
+function welcomeMusic(){
+ if(shouldPlay()&&music&&!music.paused){
+  data.music=false;music.pause()
+ }else{
+  data.music=true;data.sound=true;blocked=false;unlockAudio()
+ }
+ save();updateLabels()
+}
 function updateLabels(){
+ document.querySelectorAll('[data-welcome]').forEach(b=>b.textContent=welcomeLabel())
  document.querySelectorAll('[data-sound]').forEach(b=>b.textContent=sound())
  document.querySelectorAll('[data-music]').forEach(b=>b.textContent=musicLabel())
 }
 function musicLabel(){return data.music===false?'Music off':data.sound?'Music on':'Music muted'}
 function sound(){return !data.sound?'Sound off':blocked?'Tap for audio':'Sound on'}
-function shouldPlay(){return inside&&!inScene&&data.sound&&data.music!==false&&!document.hidden}
+function shouldPlay(){return (inside||welcome)&&!inScene&&data.sound&&data.music!==false&&!document.hidden}
 function syncMusic(){
  if(!shouldPlay()){music?.pause();return}
  if(!window.Audio)return
@@ -63,7 +73,8 @@ function syncMusic(){
   music=new Audio(waveURL(themeSamples()))
   music.loop=true
   try{music.volume=.7}catch{}
-  music.onplaying=()=>{if(blocked){blocked=false;updateLabels()}}
+  music.onplaying=()=>{blocked=false;updateLabels()}
+  music.onpause=updateLabels
  }
  if(music.paused)music.play()?.catch(err=>{
   if(shouldPlay()&&err.name!=='AbortError'){blocked=true;updateLabels()}
@@ -124,6 +135,7 @@ function toggleMusic(){
  blocked=false;unlockAudio();syncMusic();save();updateLabels()
 }
 function studio(active){
+ if(active)welcome=false
  const entering=active&&!inside
  inside=active;inScene=false;stage.hidden=!active
  if(entering){unlockAudio();[392,494,587,784].forEach((n,i)=>tone(n,.38,i*.105))}
@@ -132,13 +144,14 @@ function studio(active){
 function sceneMode(on){
  inScene=on;stage.hidden=on||!inside;syncMusic()
 }
-function userGesture(){
+function userGesture(event){
+ if(event.target?.closest?.('[data-welcome]'))return
  if(data.sound&&(!audio||audio.state!=='running'||(shouldPlay()&&music?.paused)))unlockAudio()
 }
 for(const event of ['touchend','click','keydown'])document.addEventListener(event,userGesture,true)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){music?.pause();audio?.suspend()?.catch(()=>{})}
- else if(inside)unlockAudio()
+ else if(inside)unlockAudio();else if(welcome)syncMusic()
 })
 window.addEventListener?.('pagehide',()=>music?.pause())
-window.addEventListener?.('pageshow',()=>{if(inside)unlockAudio()})
+window.addEventListener?.('pageshow',()=>{if(inside)unlockAudio();else if(welcome)syncMusic()})

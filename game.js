@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='2.1'
+const version='2.1.1'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -16,10 +16,11 @@ function save(){localStorage.setItem(key,JSON.stringify(data))}
 function header(action='profiles()',label='Players'){
  return `<header><button onclick="${action}">‹ ${label}</button><b>WHO WANTS TO BE?</b><button data-sound onclick="toggle(this)">${sound()}</button></header>`
 }
+function welcomeControl(){return ` <button class="link" style="position:absolute;right:16px;top:max(6px,env(safe-area-inset-top))" data-welcome onclick="welcomeMusic()">${welcomeLabel()}</button>`}
 function profiles(){
  studio(false)
  main.className=""
- main.innerHTML=`<section class="intro">${logo}<h1>${data.players.length?'Choose a player':'Ready to play?'}</h1>
+ main.innerHTML=`<section class="intro">${welcome?welcomeControl():''}${logo}<h1>${data.players.length?'Choose a player':'Ready to play?'}</h1>
  <div class="stack">${data.players.map((p,i)=>`<button onclick="activate(${i})">${safe(p.name)}</button>`).join('')}</div>
  <form class="stack panel"><label for="name">New player</label><input id="name" maxlength="24" placeholder="Your display name" required autocomplete="off"><button class="gold">Create player</button><small>Progress is saved in this browser on this device.</small></form></section>`
  main.querySelector('form').onsubmit=e=>{
@@ -197,8 +198,10 @@ function results(){
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
 
 function opening(){
+ welcome=true
  const words=['smarter','fearless','brilliant','extraordinary','wiser']
  main.innerHTML=`<section class="opening">
+${welcomeControl()}
  <div class="dial" aria-hidden="true"><span>✦</span></div>
  <h1 aria-label="Who wants to be?"><span id="stem">Who wants to be</span><span id="word"></span></h1>
  <p>Think fast. Think deeper. Discover more.</p>
@@ -224,5 +227,6 @@ function opening(){
  enter.onclick=()=>{if(player)home();else profiles()}
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)finish()
  else next()
+ syncMusic()
 }
 opening()
