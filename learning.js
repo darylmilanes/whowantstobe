@@ -26,7 +26,7 @@ function mind(){
  <div class="stats"><div><b>${rows.length}</b><small>Questions seen</small></div><div><b>${percent(first,rows.length)}</b><small>First try</small></div><div><b>${percent(hits,attempts)}</b><small>All attempts</small></div></div>
  <h2>First try by round</h2>
  ${titles.map((t,i)=>{
-  const group=rows.filter(h=>h.level===i),right=group.filter(h=>h.first).length
+  const group=rows.filter(h=>h.level%10===i),right=group.filter(h=>h.first).length
   return `<div class="line"><div>${t}<small>${group.length?right+' of '+group.length+' correct':'No answers yet'}</small></div><meter max="${group.length||1}" value="${right}"></meter><strong>${percent(right,group.length)}</strong></div>`
  }).join('')}
  <p>Campaign answers recorded since v1.5. Timeouts and shielded misses count. Daily play and journal practice are separate. These scores describe quiz performance, not IQ.</p><button onclick="journal()">Review mistakes →</button>`)
@@ -37,7 +37,7 @@ function journal(){
  page('Knowledge Journal',`<p>${list.length?list.filter(([,h])=>!h.mastered).length+' to practice · '+list.filter(([,h])=>h.mastered).length+' mastered':'Missed campaign questions will appear here.'}</p>
  ${list.map(([id,h])=>{
  const q=lookup(+id)
- return `<section class="panel review"><div class="eyebrow">${titles[h.level]} · ${h.mastered?'Mastered':'Practice'}</div><h2>${q[0]}</h2><details><summary>Review answer</summary><p>Your last miss · ${h.wrong?q[h.wrong]:'Time expired'}</p><strong>${q[1]}</strong><p>${q[6]}</p></details><button onclick="practice(${id})">Try again</button></section>`
+ return `<section class="panel review"><div class="eyebrow">${titles[h.level%10]} · ${h.mastered?'Mastered':'Practice'}</div><h2>${q[0]}</h2><details><summary>Review answer</summary><p>Your last miss · ${h.wrong?q[h.wrong]:'Time expired'}</p><strong>${q[1]}</strong><p>${q[6]}</p></details><button onclick="practice(${id})">Try again</button></section>`
  }).join('')}`)
 }
 function options(q,callback){

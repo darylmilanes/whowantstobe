@@ -51,7 +51,7 @@ function flip(b,id){
 }
 function vault(){
  main.innerHTML=header('home()','Home')+`<h1>Puzzle Vault</h1><h2>${player.pieces.length} / 300</h2>
- <p>Earn three mystery pieces per first clear. Assembly unlocks after all 100 levels. Chapter 1 offers 30 pieces.</p>
+ <p>Earn three mystery pieces per first clear. Assembly unlocks after all 100 levels.</p>
  <div class="tiles">${player.pieces.slice().reverse().map((id,i)=>`<button aria-label="Inspect collected piece ${i+1}" onclick="inspectPiece(this)">${piece(id)}</button>`).join('')}</div>`
  window.scrollTo(0,0)
 }

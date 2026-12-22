@@ -3,10 +3,12 @@ const chapters=['Awakening','Curiosity','Exploration','Discovery','Understanding
 function rank(){return ranks[Math.floor(player.best.length/10)-1]||'Newcomer'}
 function journey(){
  const n=player.best.length
- main.innerHTML=header('home()','Home')+`<div class="eyebrow">${rank()} · ${n} / 100</div><h1>The Journey</h1>
- <p>Chapter 01 · Awakening</p><div class="route">${titles.map((t,i)=>`<button class="${i===n?'selected':''}" onclick="prepare(${i})" ${i>n?'disabled':''}><b>${i<n?'✓':i+1}</b> ${t}<small>${i<n?fmt(player.best[i])+' pts':i===n?'Play now':'Locked'}</small></button>`).join('')}</div>
- <h2>Chapter ranks</h2>${ranks.map((t,i)=>`<div class="line"><div>${i+1} · ${chapters[i]}<small>${i*10+1}–${i*10+10} · ${i?'Coming soon':n>=10?'Earned':'In progress'}</small></div><strong>${t}</strong></div>`).join('')}`
- window.scrollTo(0,0)
+ page('The Journey',`<p>${rank()} · ${n} / 100</p>${chapters.map((title,c)=>`
+ <details ${c===Math.min(9,Math.floor(n/10))?'open':''}><summary>${c+1} · ${title} · ${ranks[c]}</summary>
+ <div class="route">${titles.map((t,j)=>{
+ const i=c*10+j
+ return `<button class="${i===n?'selected':''}" onclick="prepare(${i})" ${i>n?'disabled':''}><b>${i+1}</b> ${t}<small>${i<n?fmt(player.best[i])+' pts':i===n?'Play now':'Locked'}</small></button>`
+ }).join('')}</div></details>`).join('')}`)
 }
 function badges(){
  const p=player
