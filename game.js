@@ -2,8 +2,8 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.1'
-const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Quick Facts','Beyond the Obvious','Picture This','The Real World','Rapid Recall','Chapter Review']
+const version='1.2'
+const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -49,8 +49,9 @@ function home(){
  window.scrollTo(0,0)
 }
 function prepare(level){
- run={level,i:0,hits:0,score:0,phase:'ready',aids:[0,1,4],cap:3,used:[],streak:0}
- main.innerHTML=header('home()','Home')+`<div class="panel"><span class="eyebrow">Level ${level+1}</span><h1>${titles[level]}</h1><p>Get 7 of 10 right. Three hearts absorb three misses. A fourth ends the attempt.</p><p>Pick an answer and lock it in. Your selection locks automatically at zero.</p><p>100 points per correct answer plus up to 50 for speed. A perfect round adds 500. Build a streak for up to 2× points.</p><h2>Choose up to ${run.cap} lifelines</h2><div id="options"></div><button class="gold" onclick="ask()">Start round</button></div>`
+ run={level,i:0,hits:0,score:0,phase:'ready',aids:level===9?[0]:[0,1,4],cap:level===9?1:3,used:[],streak:0,shared:[4,8].includes(level),pool:90000,log:[]}
+ main.innerHTML=header('home()','Home')+`<div class="panel">${level===9?'<div class="crown">♛</div><div class="eyebrow">Chapter championship</div>':'<span class="eyebrow">Level '+(level+1)+'</span>'}<h1>${titles[level]}</h1><p>Get 7 of 10 right. Three hearts absorb three misses. A fourth ends the attempt.</p><p class="notice">${level===4?'90 seconds for all ten. Tap once to submit instantly.':level===8?'90 seconds for all ten. Lock in each answer. Gain 5 seconds for a hit or lose 5 for a miss.':level===9?'One lifeline. Ten questions. Win the title of The Curious.':''}</p>
+ <p>${run.shared?'Finish all ten before the clock runs out. Review answers afterward.':'Pick an answer and lock it in. Your selection locks automatically at zero.'}</p><p>100 points per correct answer plus up to 50 for speed. A perfect round adds 500. Build a streak for up to 2× points.</p><h2>Choose up to ${run.cap} lifeline${run.cap===1?'':'s'}</h2><small>Tap to toggle. A new pick replaces the oldest when full.</small><div id="options"></div><button class="gold" onclick="ask()">${level===9?"Enter championship":"Start round"}</button></div>`
  showAids();window.scrollTo(0,0)
 }
 function shuffle(a){
@@ -62,7 +63,7 @@ const tips=['Add 15 seconds','Remove two wrong choices','Retry a missed answer',
 function selectAid(k){
  const a=run.aids
  if(a.includes(k))a.splice(a.indexOf(k),1)
- else if(a.length<run.cap)a.push(k)
+ else {if(a.length===run.cap)a.shift();a.push(k)}
  showAids()
 }
 function showAids(){
@@ -77,12 +78,12 @@ function useAid(k){
  document.querySelector('#aid'+k).disabled=true
  if(k===0)r.end+=15000
  if(k===1){
-  const removed=shuffle([2,3,4]).slice(0,2)
+  const removed=shuffle([2,3,4].filter(n=>!r.removed.includes(n))).slice(0,2);r.removed.push(...removed)
   removed.forEach(n=>document.querySelector('[data-k="'+n+'"]').disabled=true)
-  if(removed.includes(r.pick)){r.pick=0;document.querySelector('#lock').disabled=true}
+  if(removed.includes(r.pick)){document.querySelector('[data-k="'+r.pick+'"]').classList.remove('selected');r.pick=0;document.querySelector('#lock').disabled=true}
  }
  if(k===2){r.shield=true;document.querySelector('#aid2').textContent='Protected'}
- if(k===3){r.q=reserves[r.level];r.order=shuffle([1,2,3,4]);begin(remaining());return}
+ if(k===3){r.removed=[];r.q=reserves[r.level];r.order=shuffle([1,2,3,4]);begin(remaining());return}
  if(k===4)document.querySelector('#hint').textContent=r.q[5]
  if(k===5){r.freeze=Date.now()+10000;r.end+=10000}
  tick()
@@ -92,20 +93,23 @@ function multiplier(n){return n>=10?2:n>=7?1.75:n>=5?1.5:n>=3?1.25:1}
 
 function ask(){
  const r=run
- r.shield=false;r.freeze=0
+ r.shield=false;r.freeze=0;r.removed=[]
  r.q=bank[r.level*10+r.i];r.order=shuffle([1,2,3,4])
+ if(r.level===9&&!r.i)[330,440,660].forEach((n,i)=>tone(n,.3,.14*i))
  r.limit=[15,30,15,40,15,30,25,30,15,40][r.level]
- begin()
+ if(r.shared)r.limit=90
+ if(r.level===9)r.limit=[20,20,20,30,30,30,35,45,60,45][r.i]
+ begin(r.shared?r.pool:r.limit*1000)
 }
 function begin(ms=run.limit*1000){
  const r=run
  r.pick=0;r.phase='play';r.last=null
  const hearts=3-(r.i-r.hits)
- main.innerHTML=header('leave()','Exit')+`<div class="row"><small>Q ${r.i+1} / 10</small><span class="hearts">${hearts?'♥ '.repeat(hearts):'Sudden death'}</span><b>${fmt(r.score)} pts</b></div>
- <div class="clock"></div><div class="eyebrow">${titles[r.level]}</div><h2>${r.q[0]}</h2>
+ main.innerHTML=header('leave()','Exit')+`<div class="row"><small>Q ${r.i+1} / 10</small><span class="hearts">${hearts?'♥ '.repeat(hearts):'Sudden death'}</span><b id="points">${fmt(r.score)} pts</b></div>
+ <div class="clock"></div><small>${r.shared?'Round clock · ':''}${r.streak?'Streak '+r.streak+' · ×'+multiplier(r.streak):''}${r.shield?' · Shield active':''}</small><div class="eyebrow">${titles[r.level]}</div><h2>${r.q[0]}</h2>
  <div class="row tools">${r.aids.map(k=>`<button id="aid${k}" ${r.used.includes(k)?'disabled':''} onclick="useAid(${k})">${aids[k]}</button>`).join('')}</div>
- <small id="hint"></small><div class="stack">${r.order.map((k,i)=>`<button class="answer" data-k="${k}" onclick="choose(${k})"><b>${'ABCD'[i]}</b>${r.q[k]}</button>`).join('')}
- <div id="feedback" aria-live="polite"></div><button id="lock" class="gold" disabled onclick="lock()">Lock in</button></div>`
+ <small id="hint"></small><div class="stack">${r.order.map((k,i)=>`<button class="answer" ${r.removed.includes(k)?"disabled":""} data-k="${k}" onclick="choose(${k})"><b>${'ABCD'[i]}</b>${r.q[k]}</button>`).join('')}
+ <div id="feedback" aria-live="polite"></div><button ${r.level===4?"hidden":""} id="lock" class="gold" disabled onclick="lock()">Lock in</button></div>`
  window.scrollTo(0,0)
  r.end=Math.max(Date.now(),r.freeze||0)+ms
  clearInterval(ticker);ticker=setInterval(tick,70);tick()
@@ -128,6 +132,7 @@ function choose(k){
  run.pick=k;tone(520,.06)
  document.querySelectorAll('.answer').forEach(b=>b.classList.toggle('selected',+b.dataset.k===k))
  document.querySelector('#lock').disabled=false
+ if(run.level===4)lock()
 }
 function lock(){
  const r=run
@@ -137,13 +142,16 @@ function lock(){
  main.querySelectorAll('.answer,#lock').forEach(b=>b.disabled=true)
  document.querySelector('.clock').classList.remove('urgent')
  tone(270,.15)
- setTimeout(()=>{if(run===r)reveal(left)},350)
+ setTimeout(()=>{if(run===r)reveal(left)},r.shared?80:r.level===9?850:350)
 }
 function reveal(left){
  const r=run,ok=r.pick===1
  if(!ok&&r.shield){
   r.shield=false;r.freeze=0
+  const missed=r.pick
   begin(Math.max(5000,left))
+  if(missed)r.removed.push(missed)
+  if(missed)document.querySelector('[data-k="'+missed+'"]').disabled=true
   document.querySelector('#hint').textContent='Shield saved you. Try again!'
   return
  }
@@ -152,22 +160,37 @@ function reveal(left){
  const points=ok?Math.round(factor*(100+Math.min(50,Math.floor(left/(20*r.limit))))):0
  r.score+=points;r.hits+=Number(ok);r.i++;r.phase='review'
  tone(ok?660:180,.28);if(ok)tone(880,.28,.12)
+ document.querySelector('.hearts').textContent=r.i-r.hits>=3?(r.i-r.hits===3?'Sudden death':'Out of lives'):'♥ '.repeat(3-r.i+r.hits)
+ document.querySelector('#points').textContent=fmt(r.score)+' pts'
+ r.log.push({q:r.q,pick:r.pick,ok})
+ if(r.shared){
+  r.pool=Math.max(0,left+(r.level===8?(ok?5000:-5000):0))
+  r.expired=r.pool===0&&(r.i<10||!r.pick)
+  document.querySelector('#feedback').innerHTML=`<div class="notice">${ok?'Correct +'+points:'Miss'}${r.level===8?(ok?' · +5s':' · −5s'):''}</div>`
+  setTimeout(()=>{if(run===r)advance()},400)
+  return
+ }
  main.querySelectorAll('.answer').forEach(b=>{const k=+b.dataset.k;b.className='answer '+(k===1?'good':k===r.pick?'bad':'')})
  document.querySelector('#feedback').innerHTML=`<div class="notice">${ok?'Correct · +'+points+(factor>1?' · '+r.streak+' streak ×'+factor:''):r.pick?'Incorrect':'Time’s up'} · ${r.hits}/${r.i}</div><small>${r.q[6]}</small>`
  const btn=document.querySelector('#lock')
  btn.disabled=false;btn.textContent=finished()?'View results':'Next question →';btn.onclick=advance
  btn.scrollIntoView({block:'nearest'})
 }
-function finished(){return run.i===10||run.i-run.hits>3}
+function finished(){return run.expired||run.i===10||run.i-run.hits>3}
 function advance(){if(finished())results();else ask()}
 function results(){
- const r=run,pass=r.hits>=7,l=r.level
+ const r=run,pass=!r.expired&&r.i===10&&r.hits>=7,l=r.level
  if(r.phase==='done')return
  r.phase='done'
  if(r.hits===10)r.score+=500
  if(pass&&!r.used.length)r.score+=200
+ if(pass&&l===9){
+  r.score+=1000
+  ;[1046,1318,1568].forEach((n,i)=>tone(n,.55,.6+i*.15))
+ }
  if(pass){player.best[l]=Math.max(player.best[l]||0,r.score);save();[523,659,784,1046].forEach((f,i)=>tone(f,.35,i*.12))}
- main.innerHTML=header('home()','Home')+logo+`<section class="panel"><div class="eyebrow">Level ${l+1} · ${titles[l]}</div><h1>${pass?l===9?'Rank earned · The Curious':'Level cleared!':'Try again'}</h1><div class="stats"><div><b>${r.hits}/${r.i}</b>Correct</div><div><b>${fmt(r.score)}</b>Points</div></div><p>${r.hits===10?'Perfect round · +500':pass?'Best score saved':'Four misses ended this attempt.'}${pass&&!r.used.length?' · No lifelines +200':''}</p><button class="gold" onclick="${pass&&l===9?'home()':'prepare('+(pass?l+1:l)+')'}">${pass?l===9?'Back to dashboard':'Next level →':'Retry level'}</button></section>`
+ main.innerHTML=header('home()','Home')+(l===9&&pass?'<div class="crown win">♛</div>':logo)+`<section class="panel"><div class="eyebrow">Level ${l+1} · ${titles[l]}</div>${pass&&l===9?'<div class="notice">Chapter champion · +1,000</div>':''}<h1>${pass?l===9?'Rank earned · The Curious':'Level cleared!':'Try again'}</h1><div class="stats"><div><b>${r.hits}/${r.i}</b>Correct</div><div><b>${fmt(r.score)}</b>Points</div></div><p>${r.hits===10?'Perfect round · +500':pass?'Best score saved':r.expired?'Round clock expired. Finish all ten to pass.':'Four misses ended this attempt.'}${pass&&!r.used.length?' · No lifelines +200':''}</p><button class="gold" onclick="${pass&&l===9?'home()':'prepare('+(pass?l+1:l)+')'}">${pass?l===9?'Back to dashboard':'Next level →':'Retry level'}</button></section>
+ ${r.shared?'<h2>Round review</h2>'+r.log.map(({q,pick,ok},i)=>`<section class="panel review"><b>${i+1}. ${q[0]}</b><p>${ok?'Correct':'Your answer · '+(q[pick]&&pick?q[pick]:'Time expired')}</p><strong>${q[1]}</strong><p>${q[6]}</p></section>`).join(''):''}`
  window.scrollTo(0,0)
 }
 if(player)home();else profiles()
