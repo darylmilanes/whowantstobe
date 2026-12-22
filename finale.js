@@ -16,7 +16,7 @@ function favorite(s,b){
 }
 function ending(){
  if(completed()!==10)return
- quiet()
+ quiet();sceneMode(true)
  main.innerHTML=`<section class="opening cinema"><div class="eyebrow">Who wants to be?</div><div id="line"></div><button class="link" onclick="reflection()">Skip to reflection ›</button></section>`
  const box=main.querySelector('#line')
  const frames=['Who wants to be smarter?','Who wants to be stronger?','Who wants to be successful?','Who wants to be extraordinary?','A thousand questions. Three hundred pieces.','Every piece had a purpose.','Who do you want to become?']
@@ -42,6 +42,7 @@ function reflection(){
  field.oninput=()=>{player.reflection=field.value;save()}
 }
 function certificate(){
+ sceneMode(false)
  if(completed()!==10)return
  page('Certificate',`<canvas width="1500" height="1920" aria-label="Completion certificate for ${safe(player.name)}"></canvas>
  <div class="stack"><button class="gold" onclick="downloadCanvas()">Download certificate · PNG</button><button onclick="sanctuary()">Sanctuary</button></div>`)

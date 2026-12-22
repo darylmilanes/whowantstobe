@@ -115,11 +115,14 @@ const verses=[
 ]
 let ambience=[]
 function quiet(){
+ sceneMode(false);stopBreeze()
+}
+function stopBreeze(){
  ambience.forEach(n=>{n.stop();n.disconnect()})
  ambience=[]
 }
 function breeze(s){
- quiet()
+ sceneMode(true);stopBreeze()
  if(!audio||!data.sound)return
  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain()
  const buf=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate)
@@ -143,13 +146,13 @@ function breeze(s){
  ambience.forEach(n=>n.start())
 }
 function sceneSound(s,b){
- data.sound=!data.sound;save();b.textContent=sound()
+ toggle(b)
  breeze(s)
 }
 function revealScene(s){
  if(!solved(s))return
  const [ref,line,url]=verses[s]
- main.innerHTML=`<header><button onclick="quiet();assembly()">‹ Puzzles</button><button onclick="sceneSound(${s},this)">${sound()}</button></header>
+ main.innerHTML=`<header><button onclick="quiet();assembly()">‹ Puzzles</button><button data-sound onclick="sceneSound(${s},this)">${sound()}</button></header>
  <article class="vista"><svg viewBox="0 0 500 600" role="img" aria-label="${scenes[s]}">${landscape(s).replace(/(sky|lake|beam)([0-9])/g,"live$1$2")}</svg>
  <div class="scripture"><div class="eyebrow">${scenes[s]}</div><blockquote>“${line}”</blockquote><a target="_blank" rel="noopener" href="https://www.bible.com/bible/111/${url}.NIV">${ref} · NIV</a></div></article>
  <div class="stack"><button class="gold" onclick="${completed()===10?'ending()':'quiet();assembly()'}">${completed()===10?'Watch the ending':'Continue assembly'}</button>

@@ -7,7 +7,7 @@ function journey(){
  <details ${c===Math.min(9,Math.floor(n/10))?'open':''}><summary>${c+1} · ${title} · ${ranks[c]}</summary>
  <div class="route">${titles.map((t,j)=>{
  const i=c*10+j
- return `<button class="${i===n?'selected':''}" onclick="prepare(${i})" ${i>n?'disabled':''}><b>${i+1}</b> ${t}<small>${i<n?fmt(player.best[i])+' pts':i===n?'Play now':'Locked'}</small></button>`
+ return `<button class="${i<n?'cleared':i===n?'current':''}" onclick="prepare(${i})" ${i>n?'disabled':''}><b>${i+1}</b> ${t}<small>${i<n?'✓ Completed · '+fmt(player.best[i])+' pts':i===n?'Play now':'Locked'}</small></button>`
  }).join('')}</div></details>`).join('')}`)
 }
 function badges(){

@@ -124,3 +124,25 @@ textarea{font:16px/1.5 system-ui;padding:12px;border:1px solid var(--line);backg
 .board{grid-template-rows:repeat(6,1fr)}
 @supports not (height:1svh){.board{width:min(100%,43vh)}.tray{width:min(100%,49vh)}}
 @media(max-width:380px){.hub button{font-size:13px}.tray{gap:2px}}
+
+/* Studio lighting sits behind all controls and leaves hit targets unchanged. */
+#stage{position:fixed;inset:0;pointer-events:none;overflow:hidden;isolation:isolate}
+main{position:relative;z-index:1}
+main.violet{background:linear-gradient(#472a7188,#0c092366)}
+main.lagoon{background:linear-gradient(#11566488,#051b2c66)}
+.rig{position:absolute;inset:0 0 auto;height:40px;background:radial-gradient(ellipse 6px 3px at 50% 5px,#fffce1 30%,#96caff 50%,transparent 100%),radial-gradient(ellipse 20px 18px at 50% 6px,#65b3ff88,transparent);background-size:42px 100%;animation:marquee 4s ease-in-out infinite alternate}
+#stage i{position:absolute;top:0;left:9%;width:clamp(160px,34vw,480px);height:112%;transform-origin:50% 0;clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(#abdeff95,#389bff40 32%,transparent 90%);animation:beamSweep 9s ease-in-out infinite alternate}
+#stage i:nth-of-type(2){left:91%;animation-direction:alternate-reverse;animation-duration:12s}
+#stage i:nth-of-type(3),#stage i:nth-of-type(4){left:28%;background:linear-gradient(#ffe7ab80,#ffca5426 30%,transparent 70%);animation-duration:15s;animation-delay:-7s}
+#stage i:nth-of-type(4){left:72%;animation-direction:alternate-reverse}
+.dust{position:absolute;inset:-160px 0;background-image:radial-gradient(circle,#ffdc88 1px,transparent 2px),radial-gradient(circle,#8deaff 1px,transparent 1.8px);background-size:113px 149px,183px 207px;background-position:0 0,33px 63px;opacity:.55;animation:driftUp 12s ease-in-out alternate infinite}
+.floor{position:absolute;inset:auto -25% -12%;height:32%;background:repeating-radial-gradient(ellipse at center,transparent 0 8%,#56a4ff42 8.4% 8.7%,transparent 9% 16%);animation:marquee 5s ease-in-out infinite alternate}
+@keyframes beamSweep{from{transform:translateX(-50%) rotate(-32deg)}to{transform:translateX(-50%) rotate(28deg)}}
+@keyframes marquee{from{opacity:.4}to{opacity:.96}}
+@keyframes driftUp{to{transform:translate3d(18px,-136px,0);opacity:.22}}
+@media(prefers-reduced-motion:reduce){#stage i{transform:translateX(-50%) rotate(-15deg)}#stage i:nth-of-type(even){transform:translateX(-50%) rotate(15deg)}}
+main .route button.cleared:enabled{background:linear-gradient(115deg,#0b5547,#0b372e);color:#d6ffec;border-color:#49dba3}
+main .route button.current:enabled{background:linear-gradient(120deg,#ffe4a2,var(--gold));color:#322006;border-color:#ffe5a3;box-shadow:0 0 22px #ffc75745}
+main .route button:disabled{background:#182235;color:#99a5bc;border-color:#344053}
+main .route button b,main .route button small{color:inherit}
+main .route button.cleared small,main .route button.cleared b{color:#82faca}
