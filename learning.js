@@ -13,6 +13,7 @@ function recordAnswer(r,ok){
  save()
 }
 function page(title,html){
+ soundtrack(['Open Practice','Practice','Correct!','Review','Daily Challenge'].includes(title)?'round':'arena')
  main.innerHTML=header('home()','Home')+`<h1>${title}</h1>${html}`
  window.scrollTo(0,0)
 }
@@ -27,7 +28,7 @@ function mind(){
  <h2>First try by round</h2>
  ${titles.map((t,i)=>{
   const group=rows.filter(h=>h.level%10===i),right=group.filter(h=>h.first).length
-  return `<div class="line"><div>${t}<small>${group.length?right+' of '+group.length+' correct':'No answers yet'}</small></div><meter max="${group.length||1}" value="${right}"></meter><strong>${percent(right,group.length)}</strong></div>`
+  return `<div class="line"><div>${t}<small>${group.length?right+' of '+group.length+' correct':'No answers yet'}</small></div><span class="gauge" aria-hidden="true"><i style="width:${group.length?100*right/group.length:0}%"></i></span><strong>${percent(right,group.length)}</strong></div>`
  }).join('')}
  <p>Campaign answers recorded since v1.5. Timeouts and shielded misses count. Daily play and journal practice are separate. These scores describe quiz performance, not IQ.</p><button onclick="journal()">Review mistakes →</button>`)
 }
@@ -49,7 +50,7 @@ function practice(id){
 }
 function gradePractice(id,k){
  const q=lookup(id)
- player.history[id].mastered=k===1;save()
+ player.history[id].mastered=k===1;save();tone(k===1?740:185,.22)
  page(k===1?'Mastered!':'Keep practicing',`<h2>${q[1]}</h2><p>${q[6]}</p><button class="gold" onclick="journal()">Back to journal</button>`)
 }
 

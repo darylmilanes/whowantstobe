@@ -5,7 +5,7 @@ function sanctuary(){
  const order=scenes.map((_,s)=>s).sort((a,b)=>Number(b===player.favorite)-Number(a===player.favorite))
  page('Sanctuary',`<p>${count?count+' of 10 landscapes restored.':'Complete all 100 levels, then assemble your first puzzle to unlock a landscape.'}</p>
  ${count===10?'<div class="stack"><button class="gold" onclick="ending()">Watch the ending</button><button onclick="certificate()">Completion certificate</button></div>':''}
- <div class="gallery">${order.map(s=>solved(s)?`<button onclick="revealScene(${s})"><svg viewBox="0 0 500 600"><use href="#scene${s}"/></svg>${player.favorite===s?'★ ':''}${scenes[s]}</button>`:`<button disabled>◇<br>Mystery ${s+1}</button>`).join('')}</div>
+ <div class="gallery">${order.map(s=>solved(s)?`<button onclick="revealScene(${s})"><svg viewBox="0 0 500 600"><use href="#scene${s}"/></svg>${player.favorite===s?'★ ':''}${scenes[s]}</button>`:`<button disabled><span class="mystery">?</span>Mystery ${s+1}</button>`).join('')}</div>
  <button onclick="vault()">${ready()?'Open assembly':'Visit puzzle vault'}</button>`)
  if(count)mountArt()
 }

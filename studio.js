@@ -1,5 +1,5 @@
 // Original eight-bar score. Render once as mono PCM for native looping playback.
-function themeSamples(){
+function themeSamples(mode="arena"){
  const rate=22050,beat=rate/2,len=beat*32,pcm=new Float32Array(len)
  const tau=2*Math.PI
  function note(start,midi,duration,volume,kind){
@@ -14,6 +14,31 @@ function themeSamples(){
    if(kind==='pad')wave=.5*(wave+Math.sin(p*1.004))
    pcm[(offset+i)%len]+=wave*env*volume
   }
+ }
+ // Bake the swell into the waveform so mobile volume restrictions cannot flatten it.
+ if(mode==='welcome'){
+  const rising=[48,52,55,60,64,67,72,76,79,81,84,88]
+  rising.forEach((m,i)=>{
+   note(i*1.25,m,3.2,.075,'bell')
+   note(i*1.25+.5,m-12,2.6,.03,'pad')
+  })
+  ;[[48,55,64],[45,52,60],[41,48,57],[43,50,59]].forEach((chord,i)=>{
+   chord.forEach(m=>note(i*4,m,4.4,.052,'pad'))
+  })
+  for(let i=0;i<len;i++)pcm[i]*=(.14+.86*Math.min(1,i/(beat*14)))*Math.min(1,(len-i)/beat)
+  return pcm
+ }
+ if(mode==='round'){
+  ;[38,38,34,36,38,41,31,33].forEach((root,bar)=>{
+   const t=bar*4
+   for(let j=0;j<8;j++){
+    note(t+j/2,root+12+(j%4===3?7:0),.47,j%2?.037:.088,'bass')
+    if(j%2)note(t+j/2,root+24+(j===5?7:0),.6,.027,'bell')
+   }
+   note(t,root+19,4,.044,'pad')
+   note(t+2.75,root+31,1,.03,'bell')
+  })
+  return pcm
  }
  const harmony=[[38,57,62,65,69],[34,53,58,62,69],[41,57,60,65,69],[36,55,60,64,67],
  [38,57,62,65,72],[34,53,58,62,65],[31,55,58,62,69],[33,52,57,61,64]]
@@ -49,17 +74,13 @@ function waveURL(samples){
 
 let welcome=false,music,master,inside=false,inScene=false,blocked=false
 const stage=document.querySelector('#stage')
-function welcomeLabel(){return shouldPlay()&&music&&!music.paused?'Mute music':'Play music'}
-function welcomeMusic(){
- if(shouldPlay()&&music&&!music.paused){
-  data.music=false;music.pause()
- }else{
-  data.music=true;data.sound=true;blocked=false;unlockAudio()
- }
- save();updateLabels()
+let track='welcome',loadedTrack
+const soundtracks={}
+function soundtrack(next){
+ track=next
+ syncMusic()
 }
 function updateLabels(){
- document.querySelectorAll('[data-welcome]').forEach(b=>b.textContent=welcomeLabel())
  document.querySelectorAll('[data-sound]').forEach(b=>b.textContent=sound())
  document.querySelectorAll('[data-music]').forEach(b=>b.textContent=musicLabel())
 }
@@ -70,11 +91,16 @@ function syncMusic(){
  if(!shouldPlay()){music?.pause();return}
  if(!window.Audio)return
  if(!music){
-  music=new Audio(waveURL(themeSamples()))
+  music=new Audio()
   music.loop=true
   try{music.volume=.7}catch{}
   music.onplaying=()=>{blocked=false;updateLabels()}
   music.onpause=updateLabels
+ }
+ if(loadedTrack!==track){
+  if(!soundtracks[track])soundtracks[track]=waveURL(themeSamples(track))
+  loadedTrack=track
+  music.src=soundtracks[track]
  }
  if(music.paused)music.play()?.catch(err=>{
   if(shouldPlay()&&err.name!=='AbortError'){blocked=true;updateLabels()}
@@ -136,6 +162,7 @@ function toggleMusic(){
 }
 function studio(active){
  if(active)welcome=false
+ track=active?'arena':'welcome'
  const entering=active&&!inside
  inside=active;inScene=false;stage.hidden=!active
  if(entering){unlockAudio();[392,494,587,784].forEach((n,i)=>tone(n,.38,i*.105))}
@@ -145,7 +172,6 @@ function sceneMode(on){
  inScene=on;stage.hidden=on||!inside;syncMusic()
 }
 function userGesture(event){
- if(event.target?.closest?.('[data-welcome]'))return
  if(data.sound&&(!audio||audio.state!=='running'||(shouldPlay()&&music?.paused)))unlockAudio()
 }
 for(const event of ['touchend','click','keydown'])document.addEventListener(event,userGesture,true)
@@ -155,3 +181,14 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener?.('pagehide',()=>music?.pause())
 window.addEventListener?.('pageshow',()=>{if(inside)unlockAudio();else if(welcome)syncMusic()})
+
+// Existing answer, lifeline and puzzle sounds take priority over navigation clicks.
+document.addEventListener('click',event=>{
+ const b=event.target.closest?.('button,summary')
+ if(!b||b.disabled||b.matches('.answer,.tools button,.cards button,[data-slot],[data-sound],[data-music]'))return
+ if(b.id==='lock'&&run?.phase==='play')return
+ if(b.matches('header button:first-child,.link,.cancel')){tone(494,.09);tone(330,.11,.055)}
+ else if(b.matches('.gold,.current')){tone(587,.13);tone(880,.16,.065)}
+ else if(b.matches('summary,#options button,[data-piece]'))tone(784,.065)
+ else tone(440,.085)
+},true)

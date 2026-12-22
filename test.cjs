@@ -139,4 +139,20 @@ toggle({});assert(!shouldPlay());toggle({});assert(shouldPlay())
 sceneMode(true);assert(!shouldPlay())
 studio(false);assert.equal(stage.hidden,true)
 console.log('Music, stage and Journey checks passed')
+
+const introTrack=themeSamples('welcome'),playTrack=themeSamples('round')
+const power=arr=>arr.reduce((s,x)=>s+x*x,0)/arr.length
+assert(power(introTrack.slice(0,22050))<power(introTrack.slice(110250,132300)))
+assert(power(playTrack)>0&&power(playTrack)!==power(score))
+assert(!readGameDialogs())
+function readGameDialogs(){return /\b(?:confirm|alert|prompt)\s*\(/.test([profiles,leave].join(' '))}
+player.boards={}
+sanctuary()
+assert.equal((main.innerHTML.match(/class="mystery"/g)||[]).length,10)
+let lost=0
+document.querySelector('.hearts').insertAdjacentHTML=()=>lost++
+prepare(0);run.aids=[2];ask();useAid(2);choose(2);lock()
+assert.equal(lost,0)
+choose(3);lock();assert.equal(lost,1)
+console.log('Score variations, validation, Sanctuary and heart checks passed')
 }

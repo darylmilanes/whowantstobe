@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='2.1.1'
+const version='2.1.2'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -16,18 +16,22 @@ function save(){localStorage.setItem(key,JSON.stringify(data))}
 function header(action='profiles()',label='Players'){
  return `<header><button onclick="${action}">‹ ${label}</button><b>WHO WANTS TO BE?</b><button data-sound onclick="toggle(this)">${sound()}</button></header>`
 }
-function welcomeControl(){return ` <button class="link" style="position:absolute;right:16px;top:max(6px,env(safe-area-inset-top))" data-welcome onclick="welcomeMusic()">${welcomeLabel()}</button>`}
 function profiles(){
  studio(false)
  main.className=""
- main.innerHTML=`<section class="intro">${welcome?welcomeControl():''}${logo}<h1>${data.players.length?'Choose a player':'Ready to play?'}</h1>
+ main.innerHTML=`<section class="intro">${logo}<h1>${data.players.length?'Choose a player':'Ready to play?'}</h1>
  <div class="stack">${data.players.map((p,i)=>`<button onclick="activate(${i})">${safe(p.name)}</button>`).join('')}</div>
- <form class="stack panel"><label for="name">New player</label><input id="name" maxlength="24" placeholder="Your display name" required autocomplete="off"><button class="gold">Create player</button><small>Progress is saved in this browser on this device.</small></form></section>`
+ <form novalidate class="stack panel"><label for="name">New player</label><input id="name" maxlength="24" placeholder="Your display name" aria-describedby="nameError" autocomplete="off"><small role="alert" id="nameError"></small><button class="gold">Create player</button><small>Progress is saved in this browser on this device.</small></form></section>`
  main.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   const name=document.querySelector('#name').value.trim()
-  if(!name)return
-  if(data.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('That player already exists. Select their name above.')
+  const invalid=msg=>{
+   document.querySelector('#nameError').textContent=msg
+   document.querySelector('#name').focus()
+   tone(196,.2)
+  }
+  if(!name)return invalid('Enter a display name.')
+  if(data.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return invalid('That player already exists. Select their name above.')
   activate(data.players.push({name,best:[],campaignSchema:1})-1)
  }
 }
@@ -74,7 +78,7 @@ function useAid(k){
  const r=run
  if(r.phase!=='play'||!r.aids.includes(k)||r.used.includes(k))return
  if(remaining()<=0)return lock()
- r.used.push(k);tone(810)
+ r.used.push(k);tone([698,466,587,659,880,988][k],.16);tone(k===1?330:1046,.12,.09)
  document.querySelector('#aid'+k).disabled=true
  if(k===0)r.end+=15000
  if(k===1){
@@ -102,6 +106,7 @@ function ask(){
  begin(r.shared?r.pool:r.limit*1000)
 }
 function begin(ms=run.limit*1000){
+ soundtrack('round')
  const r=run
  r.pick=0;r.phase='play';r.last=null
  const hearts=3-(r.i-r.hits)
@@ -114,15 +119,46 @@ function begin(ms=run.limit*1000){
  r.end=Math.max(Date.now(),r.freeze||0)+ms
  clearInterval(ticker);ticker=setInterval(tick,70);tick()
 }
-function leave(){if(confirm('Leave this attempt? Completed levels are safe.'))home()}
+function leave(){
+ const r=run
+ if(!r||r.phase==='locked'||(r.shared&&r.phase==='review')||r.prompt)return
+ const paused=Date.now()
+ const back=document.activeElement
+ const overlay=document.createElement('div')
+ overlay.className='overlay'
+ overlay.innerHTML=`<section class="panel" role="dialog" aria-modal="true" aria-labelledby="leaveTitle">
+ <h2 id="leaveTitle">Leave this round?</h2><p>This attempt will end. Your completed levels and puzzle pieces are safe.</p>
+ <div class="stack"><button class="gold">Keep playing</button><button class="cancel">Leave round</button></div></section>`
+ r.prompt=true;clearInterval(ticker)
+ document.body.appendChild(overlay)
+ main.setAttribute('inert','')
+ const [stay,exit]=overlay.querySelectorAll('button')
+ function close(leaving){
+  overlay.remove();main.removeAttribute('inert');r.prompt=false
+  if(leaving)return home()
+  if(r.phase==='play'){
+   const elapsed=Date.now()-paused
+   r.end+=elapsed
+   if(r.freeze>paused)r.freeze+=elapsed
+   ticker=setInterval(tick,70);tick()
+  }
+  back?.focus()
+ }
+ stay.onclick=()=>close(false);exit.onclick=()=>close(true)
+ overlay.onkeydown=e=>{
+  if(e.key==='Escape')close(false)
+  if(e.key==='Tab'){e.preventDefault();(document.activeElement===stay?exit:stay).focus()}
+ }
+ stay.focus()
+}
 function tick(){
  const r=run
- if(r?.phase!=='play')return
+ if(r?.phase!=='play'||r.prompt)return
  const left=remaining(),sec=Math.ceil(left/1000),c=document.querySelector('.clock')
  c.textContent=(r.freeze>Date.now()?'❄ ':'')+Math.max(0,sec);c.style.setProperty('--fill',Math.max(0,Math.min(100,left/(10*r.limit)))+'%')
  c.style.setProperty('--ink',sec<=5?'#ff7188':left<=500*r.limit?'#ffce71':'#63c6ff')
  c.classList.toggle('urgent',sec<=5)
- if(sec!==r.last&&sec<=5&&sec>0)tone(440+50*(5-sec),.09)
+ if(r.freeze<=Date.now()&&sec!==r.last&&sec<=5&&sec>0)tone(440+50*(5-sec),.09)
  r.last=sec
  if(left<=0)lock()
 }
@@ -136,11 +172,12 @@ function choose(k){
 }
 function lock(){
  const r=run
- if(r.phase!=='play')return
+ if(r.phase!=='play'||r.prompt)return
  clearInterval(ticker);r.phase='locked'
  const left=Math.max(0,remaining())
  main.querySelectorAll('.answer,#lock').forEach(b=>b.disabled=true)
  document.querySelector('.clock').classList.remove('urgent')
+ main.querySelector('header button').disabled=true
  tone(270,.15)
  setTimeout(()=>{if(run===r)reveal(left)},r.shared?80:r.level%10===9?850:350)
 }
@@ -148,6 +185,7 @@ function reveal(left){
  const r=run,ok=r.pick===1
  recordAnswer(r,ok)
  if(!ok&&r.shield){
+  tone(392,.17);tone(784,.22,.1)
   r.shield=false;r.freeze=0
   const missed=r.pick
   begin(Math.max(5000,left))
@@ -161,18 +199,25 @@ function reveal(left){
  const points=ok?Math.round(factor*(100+Math.min(50,Math.floor(left/(20*r.limit))))):0
  r.score+=points;r.hits+=Number(ok);r.i++;r.phase='review'
  tone(ok?660:180,.28);if(ok)tone(880,.28,.12)
- document.querySelector('.hearts').textContent=r.i-r.hits>=3?(r.i-r.hits===3?'Sudden death':'Out of lives'):'♥ '.repeat(3-r.i+r.hits)
+ const misses=r.i-r.hits
+ const lives=document.querySelector('.hearts')
+ lives.textContent=misses>=3?(misses===3?'Sudden death':'Out of lives'):'♥ '.repeat(3-misses)
+ if(!ok&&misses<=3){
+  lives.insertAdjacentHTML?.('beforeend','<span class="lost" aria-hidden="true">♥</span>')
+  tone(135,.25,.12)
+ }
  document.querySelector('#points').textContent=fmt(r.score)+' pts'
  r.log.push({q:r.q,pick:r.pick,ok})
  if(r.shared){
   r.pool=Math.max(0,left+(r.level%10===8?(ok?5000:-5000):0))
   r.expired=r.pool===0&&(r.i<10||!r.pick)
   document.querySelector('#feedback').innerHTML=`<div class="notice">${ok?'Correct +'+points:'Miss'}${r.level%10===8?(ok?' · +5s':' · −5s'):''}</div>`
-  setTimeout(()=>{if(run===r)advance()},400)
+  setTimeout(()=>{if(run===r)advance()},ok?400:680)
   return
  }
  main.querySelectorAll('.answer').forEach(b=>{const k=+b.dataset.k;b.className='answer '+(k===1?'good':k===r.pick?'bad':'')})
  document.querySelector('#feedback').innerHTML=`<div class="notice">${ok?'Correct · +'+points+(factor>1?' · '+r.streak+' streak ×'+factor:''):r.pick?'Incorrect':'Time’s up'} · ${r.hits}/${r.i}</div><small>${r.q[6]}</small>`
+ main.querySelector('header button').disabled=false
  const btn=document.querySelector('#lock')
  btn.disabled=false;btn.textContent=finished()?'View results':'Next question →';btn.onclick=advance
  btn.scrollIntoView({block:'nearest'})
@@ -180,6 +225,7 @@ function reveal(left){
 function finished(){return run.expired||run.i===10||run.i-run.hits>3}
 function advance(){if(finished())results();else ask()}
 function results(){
+ soundtrack('arena')
  const r=run,pass=!r.expired&&r.i===10&&r.hits>=7,l=r.level
  if(r.phase==='done')return
  r.phase='done'
@@ -190,6 +236,7 @@ function results(){
   ;[1046,1318,1568].forEach((n,i)=>tone(n,.55,.6+i*.15))
  }
  let earned=[]
+ if(!pass)[330,247,196].forEach((n,i)=>tone(n,.36,i*.13))
  if(pass){player.best[l]=Math.max(player.best[l]||0,r.score);earned=syncVault();save();[523,659,784,1046].forEach((f,i)=>tone(f,.35,i*.12))}
  main.innerHTML=header('home()','Home')+(l%10===9&&pass?'<div class="crown win">♛</div>':logo)+`<section class="panel"><div class="eyebrow">Level ${l+1} · ${titles[l%10]}</div>${pass&&l%10===9?'<div class="notice">Chapter champion · +1,000</div>':''}<h1>${pass?l%10===9?'Rank earned · '+ranks[Math.floor(l/10)]:'Level cleared!':'Try again'}</h1><div class="stats"><div><b>${r.hits}/${r.i}</b>Correct</div><div><b>${fmt(r.score)}</b>Points</div></div><p>${r.hits===10?'Perfect round · +500':pass?'Best score saved':r.expired?'Round clock expired. Finish all ten to pass.':'Four misses ended this attempt.'}${pass&&!r.used.length?' · No lifelines +200':''}</p>${progress(r,pass,earned)}${rewards(earned)}<button class="gold" onclick="${pass&&l%10===9?'home()':'prepare('+(pass?l+1:l)+')'}">${pass?l%10===9?'Back to dashboard':'Next level →':'Retry level'}</button></section>
  ${r.shared?'<h2>Round review</h2>'+r.log.map(({q,pick,ok},i)=>`<section class="panel review"><b>${i+1}. ${q[0]}</b><p>${ok?'Correct':'Your answer · '+(q[pick]&&pick?q[pick]:'Time expired')}</p><strong>${q[1]}</strong><p>${q[6]}</p></section>`).join(''):''}`
@@ -201,7 +248,7 @@ function opening(){
  welcome=true
  const words=['smarter','fearless','brilliant','extraordinary','wiser']
  main.innerHTML=`<section class="opening">
-${welcomeControl()}
+
  <div class="dial" aria-hidden="true"><span>✦</span></div>
  <h1 aria-label="Who wants to be?"><span id="stem">Who wants to be</span><span id="word"></span></h1>
  <p>Think fast. Think deeper. Discover more.</p>
@@ -212,6 +259,8 @@ ${welcomeControl()}
  let timer,index=0
  function finish(){
   clearTimeout(timer)
+  main.querySelector('.opening').classList.add?.('ready')
+  if(audio){tone(523,.35);tone(784,.55,.16)}
   main.querySelector('#stem').textContent='WHO WANTS TO BE?'
   word.textContent=''
   skip.hidden=true

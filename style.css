@@ -56,7 +56,7 @@ h2{white-space:pre-wrap}#options button{padding:9px 6px}#options button.selected
 .entry{width:min(300px,95%);margin-top:18px;min-height:56px}
 #enter{box-shadow:0 0 26px #ffbb4755;animation:shine 1.6s ease-in-out infinite alternate}
 @keyframes shine{to{box-shadow:0 0 36px #ffbb4799}}
-#word:empty{display:none}.opening:has(#word:empty) h1{color:var(--gold);animation:resolve .55s ease-out}@keyframes resolve{from{opacity:.5;transform:scale(.95)}}
+#word{transition:height .48s ease}.ready #word{height:0}.ready h1{color:var(--gold);animation:resolve .55s ease-out}@keyframes resolve{from{opacity:.4;transform:scale(.94)}}
 .hub{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .hub button{font-size:14px;padding:8px}.hub button:only-child{grid-column:1/-1}
 .cards,.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
@@ -83,7 +83,6 @@ main.lagoon{background:linear-gradient(#115664,#051b2c)}
 .sun .clock:not(.urgent){--ink:#ffd470!important;box-shadow:0 0 18px #ffd47044}
 .champion .logo{outline:3px double #ffdb86;outline-offset:5px;box-shadow:0 0 34px #ffb63270}
 .hub .daily{grid-column:1/-1;color:var(--gold)}
-meter{width:22%;margin-left:auto;accent-color:#55e1be}
 details{margin:16px 0}summary{color:var(--gold);cursor:pointer}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:16px 0}
 .week span{background:#112442;border-radius:9px;padding:9px 0;font-size:13px;color:var(--gold)}
@@ -146,3 +145,41 @@ main .route button.current:enabled{background:linear-gradient(120deg,#ffe4a2,var
 main .route button:disabled{background:#182235;color:#99a5bc;border-color:#344053}
 main .route button b,main .route button small{color:inherit}
 main .route button.cleared small,main .route button.cleared b{color:#82faca}
+/* In-game prompts and progress */
+button,input,textarea{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"⌄";margin-left:10px;display:inline-block}
+details[open]>summary:after{transform:rotate(180deg)}
+.gauge{width:22%;margin-left:auto;height:7px;border-radius:5px;overflow:hidden;background:#2c4264}
+.gauge i{display:block;height:100%;background:#55e1be}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#010715c9;backdrop-filter:blur(6px);padding:18px;text-align:center}
+.overlay .panel{width:min(100%,360px);background:#0c1a35;box-shadow:0 15px 75px #0009;animation:arrive .22s ease-out}
+.overlay p{margin-bottom:20px}
+#nameError{color:#ffa2ad;text-align:left}
+#nameError:empty{display:none}
+.mystery{display:block;font:bold 40px Georgia,serif;color:var(--gold);margin-bottom:5px}
+.hearts{position:relative}
+.lost{position:absolute;left:50%;top:0;font-size:32px;color:#ff587c;text-shadow:0 0 15px #ff4069;pointer-events:none;animation:lostHeart .6s ease-out forwards}
+@keyframes lostHeart{0%{transform:translate(-50%,-6px) scale(.7)}30%{transform:translate(-50%,0) scale(1.35)}100%{opacity:0;transform:translate(-50%,48px) rotate(-25deg) scale(.4)}}
+/* Practice layout */
+.drill{text-align:left;min-width:0;overflow-wrap:anywhere}
+.drill .stack{grid-template-columns:minmax(0,1fr)}
+.drill .panel{padding:14px}
+.drill .row strong{font-size:14px;color:var(--gold)}
+.drill h2{font-size:18px;margin:5px 0;line-height:1.35}
+.clue{display:flex;gap:10px;font-size:15px;line-height:1.35;padding-top:10px;align-items:baseline}
+.clue strong{color:var(--gold)}
+.drill .answer{font-size:15px;min-width:0;padding:11px;line-height:1.28}
+.drill .answer>span{flex:1;min-width:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px}
+.pair i{font-style:normal;color:var(--gold)}
+.result{padding:12px;border-radius:14px;background:#0b493e;margin:8px 0;font-weight:600}
+.result.miss{background:#522337}
+.result small{display:block;color:#fff;margin-bottom:5px;font-weight:400}
+.drill p{line-height:1.5;margin:15px 0}
+@keyframes arrive{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes deal{from{opacity:.15;transform:translateX(14px)}to{opacity:1;transform:none}}
+main>.intro,main>.logo,main>.stats,main>.hub,main>.panel,main>.grid,main>.drill,main>h1,main>.opening{animation:arrive .36s ease-out}
+main>h2,main>.stack,main>.tools,main>.clock{animation:deal .24s ease-out}
+#enter{animation:arrive .48s ease-out both,shine 1.6s .45s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#word{transition:none}.lost{display:none}}

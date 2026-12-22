@@ -29,13 +29,31 @@ function drillCard(){
  }
  drill.open=true
  const q=rows[i]
- page('Open Practice',`<p>Question ${i+1}/10 · ${score} correct</p><h2>${q[0]}</h2>${options(q,'drillAnswer')}<p>Untimed · 2,800 variations · Separate from campaign scores</p>`)
+ page('Open Practice',`<section class="drill">
+ <div class="row"><small>Question ${i+1} of 10</small><strong>${score} correct</strong></div>
+ <div class="track">${rows.map((_,j)=>`<i class="${j<i?'done':j===i?'now':''}"></i>`).join('')}</div>
+ ${drillPrompt(q)}
+ <div class="stack">${shuffle([1,2,3,4]).map((k,j)=>`<button class="answer" onclick="drillAnswer(${k})"><b>${'ABCD'[j]}</b><span>${pairText(q[k])}</span></button>`).join('')}</div>
+ <p>Untimed · Does not affect campaign scores</p></section>`)
+}
+function pairText(text){
+ const terms=text.split(' → ')
+ return terms.length===2?`<span class="pair"><span>${terms[0]}</span><i>→</i><span>${terms[1]}</span></span>`:text
+}
+function drillPrompt(q){
+ const [top,...lines]=q[0].split('\n')
+ const [topic,task]=top.split(' · ')
+ return `<div class="panel">${task?`<div class="eyebrow">${topic}</div>`:''}<h2>${task||top}</h2>
+ ${lines.map(line=>`<div class="clue"><strong>${line[0]}</strong><span>${line.slice(3)}</span></div>`).join('')}</div>`
 }
 function drillAnswer(k){
  if(!drill.open)return
  drill.open=false
  const q=drill.rows[drill.i++]
  if(k===1)drill.score++
- tone(k===1?660:220)
- page(k===1?'Correct!':'Review',`<p>${q[0]}</p><h2>${q[1]}</h2><p>${q[6]}</p><button class="gold" onclick="drillCard()">${drill.i===10?'Results':'Next question'}</button>`)
+ tone(k===1?660:220,.22);if(k===1)tone(880,.22,.1)
+ page(k===1?'Correct!':'Review',`<section class="drill">${drillPrompt(q)}
+ ${k!==1?`<div class="result miss"><small>Your answer</small>${pairText(q[k])}</div>`:''}
+ <div class="result"><small>Correct answer</small>${pairText(q[1])}</div>
+ <p>${q[6]}</p><button class="gold" onclick="drillCard()">${drill.i===10?'Results':'Next question →'}</button></section>`)
 }
