@@ -82,3 +82,10 @@ main.lagoon{background:linear-gradient(#115664,#051b2c)}
 .lagoon button:not(.gold,.selected,.good,.bad){background-color:#164352;background-image:none}
 .sun .clock:not(.urgent){--ink:#ffd470!important;box-shadow:0 0 18px #ffd47044}
 .champion .logo{outline:3px double #ffdb86;outline-offset:5px;box-shadow:0 0 34px #ffb63270}
+.hub .daily{grid-column:1/-1;color:var(--gold)}
+meter{width:22%;margin-left:auto;accent-color:#55e1be}
+details{margin:16px 0}summary{color:var(--gold);cursor:pointer}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:16px 0}
+.week span{background:#112442;border-radius:9px;padding:9px 0;font-size:13px;color:var(--gold)}
+.week small{display:block}
+.review h2{white-space:pre-wrap}

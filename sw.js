@@ -1,5 +1,5 @@
-const cacheName='wwtb-1.4'
-const assets=['./','index.html','style.css','game.js','collection.js','journey.js','questions.js','manifest.webmanifest','icon-192.png','icon-512.png','favicon.ico']
+const cacheName='wwtb-1.5'
+const assets=['./','index.html','style.css','game.js','collection.js','journey.js','learning.js','questions.js','manifest.webmanifest','icon-192.png','icon-512.png','favicon.ico']
 self.oninstall=e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(assets.map(file=>new Request(file,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wwtb-')&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))
 self.onfetch=e=>{

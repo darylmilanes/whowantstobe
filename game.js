@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.4'
+const version='1.5'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -48,7 +48,7 @@ function home(){
  <div class="track">${titles.map((_,i)=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')}</div>
  <button class="gold" onclick="prepare(${l})">${n===10?'Replay level 10':'Play level '+(l+1)} →</button></section>
  <div class="row"><b>Level select</b><small>Best scores</small></div>
- <div class="grid">${titles.map((t,i)=>`<button aria-label="Level ${i+1} · ${t}" ${i>n?'disabled':''} class="${i===n?'selected':''}" onclick="prepare(${i})">${i+1}<small>${i<n?fmt(player.best[i]):i===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">Puzzle Vault · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
+ <div class="grid">${titles.map((t,i)=>`<button aria-label="Level ${i+1} · ${t}" ${i>n?'disabled':''} class="${i===n?'selected':''}" onclick="prepare(${i})">${i+1}<small>${i<n?fmt(player.best[i]):i===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button class="daily" onclick="daily()">Daily Challenge · ${dailyStatus()}</button><button onclick="mind()">Mind Profile</button><button onclick="journal()">Knowledge Journal</button><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">Puzzle Vault · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
  window.scrollTo(0,0)
 }
 function prepare(level){
@@ -149,6 +149,7 @@ function lock(){
 }
 function reveal(left){
  const r=run,ok=r.pick===1
+ recordAnswer(r,ok)
  if(!ok&&r.shield){
   r.shield=false;r.freeze=0
   const missed=r.pick
