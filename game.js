@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='1.3'
+const version='1.4'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -23,6 +23,7 @@ function header(action='profiles()',label='Players'){
  return `<header><button onclick="${action}">‹ ${label}</button><b>WHO WANTS TO BE?</b><button onclick="toggle(this)">${sound()}</button></header>`
 }
 function profiles(){
+ main.className=""
  main.innerHTML=`<section class="intro">${logo}<h1>${data.players.length?'Choose a player':'Ready to play?'}</h1>
  <div class="stack">${data.players.map((p,i)=>`<button onclick="activate(${i})">${safe(p.name)}</button>`).join('')}</div>
  <form class="stack panel"><label for="name">New player</label><input id="name" maxlength="24" placeholder="Your display name" required autocomplete="off"><button class="gold">Create player</button><small>Progress is saved in this browser on this device.</small></form></section>`
@@ -38,15 +39,16 @@ function activate(i){data.active=i;player=data.players[i];save();home()}
 function home(){
  clearInterval(ticker);run=null
  syncVault()
+ progress();applyStyle()
  const n=player.best.length,l=Math.min(n,9)
- main.innerHTML=header()+logo+`<h2>Welcome, ${safe(player.name)}</h2>
+ main.innerHTML=header()+logo+`<h2>Welcome, ${safe(player.name)}</h2><div class="eyebrow">${rank()}</div>
  <div class="stats"><div><b>${fmt(player.best.reduce((a,b)=>a+b,0))}</b><small>Best points</small></div><div><b>${n}/10</b><small>Levels cleared</small></div></div>
  <section class="panel"><div class="eyebrow">Chapter 01 · Awakening</div>
  <h2>${n===10?'The Curious · Chapter complete':titles[l]}</h2>
  <div class="track">${titles.map((_,i)=>`<i class="${i<n?'done':i===n?'now':''}"></i>`).join('')}</div>
  <button class="gold" onclick="prepare(${l})">${n===10?'Replay level 10':'Play level '+(l+1)} →</button></section>
  <div class="row"><b>Level select</b><small>Best scores</small></div>
- <div class="grid">${titles.map((t,i)=>`<button aria-label="Level ${i+1} · ${t}" ${i>n?'disabled':''} class="${i===n?'selected':''}" onclick="prepare(${i})">${i+1}<small>${i<n?fmt(player.best[i]):i===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="vault()">Puzzle Vault · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
+ <div class="grid">${titles.map((t,i)=>`<button aria-label="Level ${i+1} · ${t}" ${i>n?'disabled':''} class="${i===n?'selected':''}" onclick="prepare(${i})">${i+1}<small>${i<n?fmt(player.best[i]):i===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">Puzzle Vault · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
  window.scrollTo(0,0)
 }
 function prepare(level){
@@ -191,7 +193,7 @@ function results(){
  }
  let earned=[]
  if(pass){player.best[l]=Math.max(player.best[l]||0,r.score);earned=syncVault();save();[523,659,784,1046].forEach((f,i)=>tone(f,.35,i*.12))}
- main.innerHTML=header('home()','Home')+(l===9&&pass?'<div class="crown win">♛</div>':logo)+`<section class="panel"><div class="eyebrow">Level ${l+1} · ${titles[l]}</div>${pass&&l===9?'<div class="notice">Chapter champion · +1,000</div>':''}<h1>${pass?l===9?'Rank earned · The Curious':'Level cleared!':'Try again'}</h1><div class="stats"><div><b>${r.hits}/${r.i}</b>Correct</div><div><b>${fmt(r.score)}</b>Points</div></div><p>${r.hits===10?'Perfect round · +500':pass?'Best score saved':r.expired?'Round clock expired. Finish all ten to pass.':'Four misses ended this attempt.'}${pass&&!r.used.length?' · No lifelines +200':''}</p>${rewards(earned)}<button class="gold" onclick="${pass&&l===9?'home()':'prepare('+(pass?l+1:l)+')'}">${pass?l===9?'Back to dashboard':'Next level →':'Retry level'}</button></section>
+ main.innerHTML=header('home()','Home')+(l===9&&pass?'<div class="crown win">♛</div>':logo)+`<section class="panel"><div class="eyebrow">Level ${l+1} · ${titles[l]}</div>${pass&&l===9?'<div class="notice">Chapter champion · +1,000</div>':''}<h1>${pass?l===9?'Rank earned · The Curious':'Level cleared!':'Try again'}</h1><div class="stats"><div><b>${r.hits}/${r.i}</b>Correct</div><div><b>${fmt(r.score)}</b>Points</div></div><p>${r.hits===10?'Perfect round · +500':pass?'Best score saved':r.expired?'Round clock expired. Finish all ten to pass.':'Four misses ended this attempt.'}${pass&&!r.used.length?' · No lifelines +200':''}</p>${progress(r,pass,earned)}${rewards(earned)}<button class="gold" onclick="${pass&&l===9?'home()':'prepare('+(pass?l+1:l)+')'}">${pass?l===9?'Back to dashboard':'Next level →':'Retry level'}</button></section>
  ${r.shared?'<h2>Round review</h2>'+r.log.map(({q,pick,ok},i)=>`<section class="panel review"><b>${i+1}. ${q[0]}</b><p>${ok?'Correct':'Your answer · '+(q[pick]&&pick?q[pick]:'Time expired')}</p><strong>${q[1]}</strong><p>${q[6]}</p></section>`).join(''):''}`
  window.scrollTo(0,0)
 }
