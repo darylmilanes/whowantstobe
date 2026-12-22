@@ -2,7 +2,7 @@ const main=document.querySelector('main')
 const key='whowantstobe:profiles'
 let data=JSON.parse(localStorage.getItem(key)||'{"players":[],"active":-1,"sound":true}')
 let player=data.players[data.active], audio, run, ticker
-const version='2.1.2'
+const version='2.2'
 const titles=['Opening Round','Mind Games','Around the World','Numbers Game','Lightning Round','Beyond the Obvious','Picture This','The Real World','Against the Clock','The Final Trial']
 const logo='<img class="logo" src="icon-512.png" alt="Who Wants to Be?">'
 const fmt=n=>n.toLocaleString('en')
@@ -14,7 +14,7 @@ for(const p of data.players){
 }
 function save(){localStorage.setItem(key,JSON.stringify(data))}
 function header(action='profiles()',label='Players'){
- return `<header><button onclick="${action}">‹ ${label}</button><b>WHO WANTS TO BE?</b><button data-sound onclick="toggle(this)">${sound()}</button></header>`
+ return `<header><button onclick="${action}">‹ ${label}</button><b>WHO WANTS TO BE?</b>${soundButton()}</header>`
 }
 function profiles(){
  studio(false)
@@ -49,7 +49,7 @@ function home(){
  <div class="track">${titles.map((_,j)=>`<i class="${base+j<n?'done':base+j===n?'now':''}"></i>`).join('')}</div>
  <button class="gold" onclick="${n===100?(completed()===10?'sanctuary()':'assembly()'):'prepare('+l+')'}">${n===100?(completed()===10?'Open Sanctuary':'Assemble puzzles'):'Play level '+(l+1)} →</button></section>
  <div class="row"><b>Level select</b><small>Best scores</small></div>
- <div class="grid">${titles.map((t,j)=>`<button aria-label="Level ${base+j+1} · ${t}" ${base+j>n?'disabled':''} class="${base+j===n?'selected':''}" onclick="prepare(${base+j})">${base+j+1}<small>${base+j<n?fmt(player.best[base+j]):base+j===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button data-music onclick="toggleMusic()">${musicLabel()}</button><button onclick="startDrill()">Open Practice</button><button onclick="sanctuary()">Sanctuary · ${completed()}/10</button><button class="daily" onclick="daily()">Daily Challenge · ${dailyStatus()}</button><button onclick="mind()">Mind Profile</button><button onclick="journal()">Knowledge Journal</button><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">${ready()?"Assembly":"Puzzle Vault"} · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
+ <div class="grid">${titles.map((t,j)=>`<button aria-label="Level ${base+j+1} · ${t}" ${base+j>n?'disabled':''} class="${base+j===n?'selected':''}" onclick="prepare(${base+j})">${base+j+1}<small>${base+j<n?fmt(player.best[base+j]):base+j===n?'Play':'Locked'}</small></button>`).join('')}</div><div class="hub"><button onclick="startDrill()">Open Practice</button><button onclick="sanctuary()">Sanctuary · ${completed()}/10</button><button class="daily" onclick="daily()">Daily Challenge · ${dailyStatus()}</button><button onclick="mind()">Mind Profile</button><button onclick="journal()">Knowledge Journal</button><button onclick="journey()">Journey Map</button><button onclick="trophies()">Achievements</button><button onclick="styles()">Unlockables</button><button onclick="vault()">${ready()?"Assembly":"Puzzle Vault"} · ${player.pieces.length}/300</button></div><small>v${version} · Saved on this device</small>`
  window.scrollTo(0,0)
 }
 function prepare(level){

@@ -80,12 +80,22 @@ function soundtrack(next){
  track=next
  syncMusic()
 }
-function updateLabels(){
- document.querySelectorAll('[data-sound]').forEach(b=>b.textContent=sound())
- document.querySelectorAll('[data-music]').forEach(b=>b.textContent=musicLabel())
+function soundAction(){
+ return !data.sound?'Enable sound':blocked?'Retry audio':'Mute sound'
 }
-function musicLabel(){return data.music===false?'Music off':data.sound?'Music on':'Music muted'}
-function sound(){return !data.sound?'Sound off':blocked?'Tap for audio':'Sound on'}
+function speaker(){
+ const mark=!data.sound?'M16 9l6 6m0-6-6 6':blocked?'M18 6v7m0 4v.1':'M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14'
+ return `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="${mark}"/></svg>`
+}
+function soundButton(action='toggle(this)'){
+ return `<button data-sound aria-label="${soundAction()}" onclick="${action}">${speaker()}</button>`
+}
+function updateLabels(){
+ document.querySelectorAll('[data-sound]').forEach(b=>{
+  b.setAttribute('aria-label',soundAction())
+  b.innerHTML=speaker()
+ })
+}
 function shouldPlay(){return (inside||welcome)&&!inScene&&data.sound&&data.music!==false&&!document.hidden}
 function syncMusic(){
  if(!shouldPlay()){music?.pause();return}
@@ -152,13 +162,8 @@ function toggle(el){
  if(!data.sound){
   if(master)master.gain.value=0
   music?.pause()
- }else{unlockAudio();tone(660,.24);tone(990,.32,.11)}
- save();el.textContent=sound();updateLabels()
-}
-function toggleMusic(){
- data.music=data.music===false
- if(data.music)data.sound=true
- blocked=false;unlockAudio();syncMusic();save();updateLabels()
+ }else{data.music=true;unlockAudio();tone(660,.24);tone(990,.32,.11)}
+ save();updateLabels()
 }
 function studio(active){
  if(active)welcome=false
@@ -185,7 +190,7 @@ window.addEventListener?.('pageshow',()=>{if(inside)unlockAudio();else if(welcom
 // Existing answer, lifeline and puzzle sounds take priority over navigation clicks.
 document.addEventListener('click',event=>{
  const b=event.target.closest?.('button,summary')
- if(!b||b.disabled||b.matches('.answer,.tools button,.cards button,[data-slot],[data-sound],[data-music]'))return
+ if(!b||b.disabled||b.matches('.answer,.tools button,.cards button,[data-slot],[data-sound]'))return
  if(b.id==='lock'&&run?.phase==='play')return
  if(b.matches('header button:first-child,.link,.cancel')){tone(494,.09);tone(330,.11,.055)}
  else if(b.matches('.gold,.current')){tone(587,.13);tone(880,.16,.065)}

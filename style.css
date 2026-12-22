@@ -183,3 +183,4 @@ main>.intro,main>.logo,main>.stats,main>.hub,main>.panel,main>.grid,main>.drill,
 main>h2,main>.stack,main>.tools,main>.clock{animation:deal .24s ease-out}
 #enter{animation:arrive .48s ease-out both,shine 1.6s .45s ease-in-out infinite alternate}
 @media(prefers-reduced-motion:reduce){#word{transition:none}.lost{display:none}}
+main header button[data-sound]{display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;border:0;background:none;color:var(--gold)}
